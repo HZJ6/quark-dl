@@ -8,18 +8,18 @@ Uses multiple concurrent connections to bypass per-connection speed limits for f
 
 - **Multi-threaded download** — splits file into chunks, downloads simultaneously via aria2
 - **Bypasses size limit** — uses Quark desktop client User-Agent to bypass web file size restrictions
-- **Resume support** — interrupted downloads can be resumed with `--continue=true`
-- **No browser automation** — lightweight, just HTTP API calls
+- **Resume support** — interrupted downloads can be resumed
+- **Cookie flexibility** — supports file, env var, or CLI argument
 
 ## Prerequisites
 
 - Python 3.8+
-- aria2
+- aria2 ([install guide](https://github.com/aria2/aria2))
 
 ## Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/quark-dl.git
+git clone https://github.com/HZJ6/quark-dl.git
 cd quark-dl
 bash setup.sh
 ```
@@ -33,23 +33,35 @@ pip install httpx
 
 ## Cookie Setup
 
-You need your Quark Cloud Drive cookie:
+You need your Quark Cloud Drive cookie to authenticate. Choose one method:
+
+### Method 1: Auto login via browser (easiest)
+
+```bash
+pip install playwright
+playwright install firefox
+python3 quark_login.py
+```
+
+This opens a browser window — login with your Quark account, then press Enter. Cookie is saved automatically.
+
+### Method 2: Manual extraction
 
 1. Open **Chrome/Edge/Firefox**, login to [pan.quark.cn](https://pan.quark.cn)
-2. Press **F12** → **Network** tab → refresh page
+2. Press **F12** → **Network** tab → refresh the page
 3. Click any request, find **Request Headers** → **Cookie**
 4. Copy the entire cookie string
 
-Save it:
+Then save it:
 
 ```bash
-# Method 1: file
+# Option A: save to file
 echo 'your_cookie_here' > config/cookies.txt
 
-# Method 2: environment variable
+# Option B: environment variable
 export QUARK_COOKIE="your_cookie_here"
 
-# Method 3: pass directly
+# Option C: pass directly
 python3 quark_aria2.py -c "your_cookie_here" https://pan.quark.cn/s/xxxxx
 ```
 
@@ -64,9 +76,6 @@ python3 quark_aria2.py https://pan.quark.cn/s/xxxxx ~/downloads
 
 # More connections for potentially faster speed
 python3 quark_aria2.py -n 32 https://pan.quark.cn/s/xxxxx
-
-# With cookie from env
-QUARK_COOKIE="xxx" python3 quark_aria2.py https://pan.quark.cn/s/xxxxx
 
 # With password-protected link
 python3 quark_aria2.py "https://pan.quark.cn/s/xxxxx?pwd=1234"
@@ -113,6 +122,10 @@ The script makes 4 API calls to Quark to obtain a direct download URL, then feed
 ## Why Multi-threading?
 
 Quark limits download speed **per connection** for free accounts (~hundreds of KB/s per connection). By opening 16 concurrent connections, total throughput = single-connection speed × 16, significantly improving download speed.
+
+## Disclaimer
+
+This tool is for educational purposes only. Users are responsible for complying with Quark's terms of service.
 
 ## License
 
